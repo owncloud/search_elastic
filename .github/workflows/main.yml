@@ -20,6 +20,8 @@ concurrency:
 env:
   APP_NAME: search_elastic
   PHP_VERSIONS: '["8.3"]'
+  # full tags of the official elasticsearch image
+  ELASTICSEARCH_VERSIONS: '["7.17.28", "8.19.26"]'
 
 jobs:
   get-vars:
@@ -27,11 +29,13 @@ jobs:
     outputs:
       app-name: ${{ env.APP_NAME }}
       php-versions: ${{ env.PHP_VERSIONS }}
+      elasticsearch-versions: ${{ env.ELASTICSEARCH_VERSIONS }}
     steps:
       - name: Set variables
         run: |
           echo "App name $APP_NAME"
           echo "PHP versions string: $PHP_VERSIONS"
+          echo "Elasticsearch versions string: $ELASTICSEARCH_VERSIONS"
 
   semantic-git-messages:
     name: Commits
@@ -56,25 +60,33 @@ jobs:
       php-versions: ${{ needs.get-vars.outputs.php-versions }}
 
   acceptance-api:
-    name: API acceptance tests
+    name: API acceptance tests (Elasticsearch ${{ matrix.elasticsearch }})
     needs:
       - get-vars
+    strategy:
+      fail-fast: false
+      matrix:
+        elasticsearch: ${{ fromJSON(needs.get-vars.outputs.elasticsearch-versions) }}
     uses: owncloud/reusable-workflows/.github/workflows/acceptance.yml@main
     with:
       app-name: ${{ needs.get-vars.outputs.app-name }}
       php-versions: ${{ needs.get-vars.outputs.php-versions }}
       do-api-tests: true
-      elasticsearch-version: '7.17'
+      elasticsearch-version: ${{ matrix.elasticsearch }}
       test-suites: "['apiSearchElastic', 'apiLimitSearches']"
 
   acceptance-webui:
-    name: WebUI acceptance tests
+    name: WebUI acceptance tests (Elasticsearch ${{ matrix.elasticsearch }})
     needs:
       - get-vars
+    strategy:
+      fail-fast: false
+      matrix:
+        elasticsearch: ${{ fromJSON(needs.get-vars.outputs.elasticsearch-versions) }}
     uses: owncloud/reusable-workflows/.github/workflows/acceptance.yml@main
     with:
       app-name: ${{ needs.get-vars.outputs.app-name }}
       php-versions: ${{ needs.get-vars.outputs.php-versions }}
       do-webui-tests: true
-      elasticsearch-version: '7.17'
+      elasticsearch-version: ${{ matrix.elasticsearch }}
       test-suites: "['webUISearchElastic']"

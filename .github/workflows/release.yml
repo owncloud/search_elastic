@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  # Rehearse the pipeline. With the dry-run condition below, a manual run skips the
+  # tag-vs-info.xml check and the release creation, builds and signs exactly as a real
+  # release does, and uploads the tarball as a workflow artifact instead - so the release
+  # path can be exercised without burning a version or publishing anything.
+  #
+  # Note what this is *not*: a privilege boundary. workflow_dispatch reads the workflow
+  # from the ref it runs against, so a branch can set dry-run itself; and the callee
+  # writes the signing key to the runner before `make dist` executes ref-controlled code,
+  # dry run or not. A `v*` tag push already grants exactly that (there is no tag
+  # ruleset), so this adds convenience, not reach. Gate the key behind an environment
+  # with required reviewers if that ever needs to change.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: owncloud/reusable-workflows/.github/workflows/release.yml@main
+    with:
+      app-name: search_elastic
+      # `make dist` writes the signed package to build/dist/search_elastic.tar.gz,
+      # next to the unpacked tree it was built from. Name it exactly so that a
+      # second tarball added to the build later is not published by accident.
+      artifact-glob: build/dist/search_elastic.tar.gz
+      # Publish only when this is a push of a v-tag; everything else is a dry run. Stated
+      # as that positive invariant rather than as `event_name == 'workflow_dispatch'` so
+      # that a trigger added here later cannot inherit "real release" by default - a
+      # `push: branches: ['v*']`, say, would otherwise publish from a branch head.
+      #
+      # inputs.dry-run is not used because on a tag push the inputs context is empty, and
+      # passing '' to the callee's boolean input is an error.
+      dry-run: ${{ github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/v') }}
+    secrets:
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      SIGNING_CERT: ${{ secrets.SIGNING_CERT }}
+      SIGNING_CHAIN: ${{ secrets.SIGNING_CHAIN }}

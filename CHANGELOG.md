@@ -10,9 +10,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
-* [#342](https://github.com/owncloud/search_elastic/pull/342) - Support ownCloud 11; PHP 8.3 is now required
+* [#342](https://github.com/owncloud/search_elastic/pull/342) - Require ownCloud 11 and PHP 8.3; ownCloud 10 and PHP 7 are no longer supported, stay on 2.4.0 there
 * [#361](https://github.com/owncloud/search_elastic/pull/361) - Tested with Elasticsearch 7.17 and 8.19
-* [#357](https://github.com/owncloud/search_elastic/pull/357) - Dependency updates
+* [#338](https://github.com/owncloud/search_elastic/pull/338) - Update ruflin/elastica to 7.3.2 (elasticsearch/elasticsearch 7.17.3)
 
 ### Fixed
 

@@ -2,8 +2,12 @@ name: Release
 
 on:
   push:
+    # Final versions only. Release candidates (v2.4.0-rc.1) are tagged while
+    # appinfo/info.xml still holds the plain version, so the callee's
+    # tag-vs-info.xml check would fail them, and it would publish an RC as a
+    # normal release anyway.
     tags:
-      - 'v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
   # Rehearse the pipeline. With the dry-run condition below, a manual run skips the
   # tag-vs-info.xml check and the release creation, builds and signs exactly as a real
   # release does, and uploads the tarball as a workflow artifact instead - so the release

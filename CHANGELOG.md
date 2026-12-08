@@ -4,11 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
-### [Unreleased] 
+### [Unreleased]
+
+### [2.5.0] - 2026-12-08
+
+### Changed
+
+* [#342](https://github.com/owncloud/search_elastic/pull/342) - Support ownCloud 11; PHP 8.3 is now required
+* [#361](https://github.com/owncloud/search_elastic/pull/361) - Tested with Elasticsearch 7.17 and 8.19
+* [#357](https://github.com/owncloud/search_elastic/pull/357) - Dependency updates
 
 ### Fixed
 
-* Content highlights of search results are no longer rendered as HTML, fixing a stored cross site scripting issue where file content could execute script in the session of a user the file was shared with
+* [#348](https://github.com/owncloud/search_elastic/pull/348) - Content highlights in search results are no longer rendered as HTML
 
 ### [2.4.0] - 2023-11-02
 
@@ -121,7 +129,8 @@ This release requires Elastic Search 5.6.x and the `ingest-attachment` processor
 ### Removed
 - Dropped support for Elastic Search 2.x
 
-[Unreleased]: https://github.com/owncloud/search_elastic/compare/v2.4.0...master
+[Unreleased]: https://github.com/owncloud/search_elastic/compare/v2.5.0...master
+[2.5.0]: https://github.com/owncloud/search_elastic/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/owncloud/search_elastic/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/owncloud/search_elastic/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/owncloud/search_elastic/compare/v2.1.0...v2.2.0
